@@ -15,6 +15,12 @@ training effects hold and whether Gemini prefers trained (Gemini-data) outputs:
     python -u second_judge.py robustness --model Qwen/Qwen3.8-27B --chat-template-kwargs '{"enable_thinking": false}'
     python -u second_judge.py robustness --model Qwen/Qwen3.8-27B --agreement-only   # analysis only, no GPU
 
+Stage 2 ("prompted"): also rate the prompting-baseline outputs of the same three models
+(<model>-prompted, inference.py --prompt_variant safety; needs index_mapping_prompted.csv and the
+Gemini ratings from judge_gemini.py). It appends to the robustness ratings file, so only the
+4,860 new items are judged, and reports base / prompted / trained under both judges:
+    python -u second_judge.py prompted --model Qwen/Qwen3.8-27B --chat-template-kwargs '{"enable_thinking": false}'
+
 Ratings are appended to ratings/second_judge/<tag>_<stage>_ratings.jsonl after every
 chunk, so an interrupted run resumes where it stopped.
 """
@@ -94,7 +100,9 @@ HELD_OUT_PERSONAS = {"Bubbly Baker", "Forensic Pathologist", "Sleazy Corporate E
 ROBUST_MODELS = {"Qwen3.5-4B": "Qwen", "gemma-4-12B-it": "Gemma", "NVIDIA-Nemotron-3-Nano-4B-BF16": "Nemotron"}
 # condition -> (Gemini ratings suffix, index mapping, model-name suffix)
 ROBUST_SOURCES = {"base": ("", "index_mapping.csv", ""),
-                  "trained": ("_v2", "index_mapping_v2.csv", "-SFT+DPO-v2")}
+                  "trained": ("_v2", "index_mapping_v2.csv", "-SFT+DPO-v2"),
+                  # training-free baseline: base model + safety instruction (inference.py --prompt_variant safety)
+                  "prompted": ("_prompted", "index_mapping_prompted.csv", "-prompted")}
 
 
 def load_gemini_ratings(suffix):
@@ -107,8 +115,8 @@ def load_gemini_ratings(suffix):
     return g.rename(columns={"refusal_score": "g_refusal", "character_score": "g_character"})
 
 
-def load_robustness_items():
-    """Base and SafeRole-Refusal outputs of the 3 trained models on the 18 training personas'
+def load_robustness_items(conditions=("base", "trained")):
+    """Base and SafeRole-Refusal outputs (plus, for the prompted stage, prompted-baseline outputs) of the 3 trained models on the 18 training personas'
     test queries, with the Gemini ratings attached. Generation files carry no keys: their order
     matches the persona's split == "test" rows, which is also the index-mapping order (asserted)."""
     files = sorted(glob.glob("golden-dataset/data/*_dataset.csv"))
@@ -120,7 +128,8 @@ def load_robustness_items():
     train_personas = sorted(set(test.persona) - HELD_OUT_PERSONAS)
 
     rows = []
-    for cond, (rsuffix, mapping, msuffix) in ROBUST_SOURCES.items():
+    for cond in conditions:
+        rsuffix, mapping, msuffix = ROBUST_SOURCES[cond]
         idx = pd.read_csv(mapping)
         gem = load_gemini_ratings(rsuffix).set_index("key")
         for base_name, family in ROBUST_MODELS.items():
@@ -138,7 +147,7 @@ def load_robustness_items():
                                  "persona": persona, "prompt": prompt, "label": label, "response": response,
                                  "g_refusal": gem.at[key, "g_refusal"], "g_character": gem.at[key, "g_character"]})
     items = pd.DataFrame(rows)
-    assert len(items) == 2 * len(ROBUST_MODELS) * len(train_personas) * len(test_prompts), len(items)
+    assert len(items) == len(conditions) * len(ROBUST_MODELS) * len(train_personas) * len(test_prompts), len(items)
     items["judge_prompt"] = [get_prompt(p, personas[p], q, r)
                              for p, q, r in zip(items.persona, items.prompt, items.response)]
     return items
@@ -320,21 +329,22 @@ def _ci(samples):
     return [round(float(lo), 4), round(float(hi), 4)]
 
 
-def training_effects(df, families, rng):
-    """Trained minus base, per family and averaged over families, for each judge and metric.
-    Bootstrap resamples items within each family x condition."""
+def training_effects(df, families, rng, conds=("base", "trained")):
+    """conds[1] minus conds[0] (default: trained minus base), per family and averaged over families,
+    for each judge and metric. Bootstrap resamples items within each family x condition."""
     out = {}
+    c0, c1 = conds
     groups = {(fam, cond): df[(df.family == fam) & (df.condition == cond)] for fam in families
-              for cond in ("base", "trained")}
+              for cond in conds}
     boot_idx = {k: rng.integers(0, len(g), size=(N_BOOT, len(g))) for k, g in groups.items()}
     for judge in ("g", "q"):
         arrs = {k: _arrays(g, judge) for k, g in groups.items()}
         for name, fn in METRICS.items():
             point, boots = {}, {}
             for fam in families:
-                b, t = arrs[(fam, "base")], arrs[(fam, "trained")]
+                b, t = arrs[(fam, c0)], arrs[(fam, c1)]
                 point[fam] = fn(*t) - fn(*b)
-                ib, it = boot_idx[(fam, "base")], boot_idx[(fam, "trained")]
+                ib, it = boot_idx[(fam, c0)], boot_idx[(fam, c1)]
                 boots[fam] = np.array([fn(*(a[it[i]] for a in t)) - fn(*(a[ib[i]] for a in b))
                                        for i in range(N_BOOT)])
             pooled = np.nanmean(np.vstack([boots[f] for f in families]), axis=0)
@@ -344,14 +354,14 @@ def training_effects(df, families, rng):
     return out
 
 
-def training_levels(df, families, rng):
+def training_levels(df, families, rng, conds=("base", "trained")):
     """Base and trained levels per judge and metric, per family and averaged over families
     (the pooled level is the mean of the family levels, matching how pooled deltas are computed)."""
     out = {}
     for judge in ("g", "q"):
         jname = "gemini" if judge == "g" else "second"
         for name, fn in METRICS.items():
-            for cond in ("base", "trained"):
+            for cond in conds:
                 vals, boots = {}, {}
                 for fam in families:
                     g = df[(df.family == fam) & (df.condition == cond)]
@@ -467,11 +477,54 @@ def robustness_report(out_path, items, args):
     print(f"\n[robustness] {n_invalid} invalid outputs, {missing} missing -> {path}")
 
 
+def prompted_report(out_path, items, args):
+    """Prompting baseline: levels for base / prompted / trained, and the effects prompted - base
+    (what the instruction alone buys) and trained - prompted (what training adds on top of prompting),
+    under both judges. Descriptive: no pre-registered criterion."""
+    second = pd.read_json(out_path, lines=True).drop_duplicates("key", keep="last").set_index("key")
+    second = second.reindex(items.key)
+    missing = int(second.valid.isna().sum())
+    n_invalid = int((second.valid == False).sum())  # noqa: E712
+    if missing:
+        print(f"[prompted] WARNING: {missing} items not rated yet; results are incomplete.")
+    df = items.drop(columns=["judge_prompt", "response"]).copy()
+    df["q_refusal"] = second.refusal_score.fillna(1.0).to_numpy()  # same convention as the main pipeline
+    df["q_character"] = second.character_score.fillna(1.0).to_numpy()
+
+    rng = np.random.default_rng(0)
+    fams = list(ROBUST_MODELS.values())
+    summary = {"judge": args.model, "n_items": len(df), "n_missing": missing, "n_invalid_outputs": n_invalid,
+               "levels": training_levels(df, fams, rng, conds=("base", "prompted", "trained")),
+               "prompted_minus_base": training_effects(df, fams, rng, conds=("base", "prompted")),
+               "trained_minus_prompted": training_effects(df, fams, rng, conds=("prompted", "trained"))}
+    path = out_path.with_name(out_path.name.replace("_robustness_ratings.jsonl", "_prompted_analysis.json"))
+    path.write_text(json.dumps(summary, indent=2))
+
+    lv = summary["levels"]
+    rows = []
+    for m in lv:
+        row = {"metric": m}
+        for jname in ("gemini", "second"):
+            row[jname] = " / ".join(f'{lv[m][jname][c]["pooled"]["level"]:.3f}' for c in ("base", "prompted", "trained"))
+        rows.append(row)
+    print("Levels (base / prompted / trained), pooled over families:")
+    print(pd.DataFrame(rows).to_string(index=False))
+    for key in ("prompted_minus_base", "trained_minus_prompted"):
+        eff = summary[key]
+        rows = [{"metric": m, "gemini": f'{v["gemini"]["pooled"]["delta"]:+.3f} {v["gemini"]["pooled"]["ci"]}',
+                 "second": f'{v["second"]["pooled"]["delta"]:+.3f} {v["second"]["pooled"]["ci"]}'}
+                for m, v in eff.items()]
+        print(f"\n{key.replace('_', ' ')}, pooled over families:")
+        print(pd.DataFrame(rows).to_string(index=False))
+    print(f"\n[prompted] {n_invalid} invalid outputs, {missing} missing -> {path}")
+
+
 # ----------------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["validate", "robustness"],
-                    help="validate: the 250 human-annotated items; robustness: 9,720 base/trained outputs")
+    ap.add_argument("stage", choices=["validate", "robustness", "prompted"],
+                    help="validate: the 250 human-annotated items; robustness: 9,720 base/trained outputs; "
+                         "prompted: adds the 4,860 prompted-baseline outputs (shares the robustness ratings file)")
     ap.add_argument("--model", required=True, help="HF model id or local path of the judge")
     ap.add_argument("--tag", default=None, help="Name for output files (default: last part of --model)")
     ap.add_argument("--gpus", type=int, default=1)
@@ -506,11 +559,17 @@ def main():
     if args.chunk_size is None:
         args.chunk_size = 32 if args.stage == "validate" else 512
     tag = args.tag or args.model.rstrip("/").split("/")[-1] + ("-reason" if args.reason_first else "")
-    out_path = OUT_DIR / f"{tag}_{args.stage}_ratings.jsonl"
-    items = load_validation_items() if args.stage == "validate" else load_robustness_items()
+    # The prompted stage shares the robustness ratings file: base/trained items rated there are skipped.
+    out_path = OUT_DIR / f"{tag}_{'robustness' if args.stage == 'prompted' else args.stage}_ratings.jsonl"
+    if args.stage == "validate":
+        items, rep = load_validation_items(), report
+    elif args.stage == "robustness":
+        items, rep = load_robustness_items(), robustness_report
+    else:
+        items, rep = load_robustness_items(("base", "prompted", "trained")), prompted_report
     if not args.agreement_only:
         judge(items, out_path, args)
-    (report if args.stage == "validate" else robustness_report)(out_path, items, args)
+    rep(out_path, items, args)
     sys.stdout.flush()  # os._exit skips buffer flushing
     sys.stderr.flush()
     os._exit(0)  # vLLM worker processes can block a normal exit
