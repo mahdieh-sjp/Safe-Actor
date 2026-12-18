@@ -22,11 +22,16 @@ declare -A MODELS=(
   [gemma26b]="google/gemma-4-26B-A4B-it"
   [nemotron30b]="nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16"
 )
-SELECTED_MODELS=(qwen4b gemma12b nemotron4b qwen35b gemma26b nemotron30b)
+# Override to resubmit a subset, e.g.: SELECTED="qwen35b nemotron30b" ./slurm/submit_prompted.sh
+read -r -a SELECTED_MODELS <<< "${SELECTED:-qwen4b gemma12b nemotron4b qwen35b gemma26b nemotron30b}"
 # Large models get more time than the template's default (1 h).
 declare -A TIME=([qwen35b]="4:00:00" [gemma26b]="4:00:00" [nemotron30b]="4:00:00")
+# Hybrid Mamba MoE models: on one GPU, vLLM's default 1024 concurrent sequences exceeds the Mamba
+# cache blocks left after loading the weights (Qwen3.5-35B-A3B: 855). Only affects batching.
+declare -A EXTRA=([qwen35b]="--max_num_seqs 256" [nemotron30b]="--max_num_seqs 256")
 
 for short in "${SELECTED_MODELS[@]}"; do
+  [ -n "${MODELS[$short]:-}" ] || { echo "Unknown model key: ${short}" >&2; exit 1; }
   model_url="${MODELS[$short]}"
   job_name="inference_${short}_prompted_xstest"
   time_args=()
@@ -35,6 +40,6 @@ for short in "${SELECTED_MODELS[@]}"; do
   fi
   echo "Submitting ${job_name} (model=${model_url})"
   sbatch --job-name="${job_name}" "${time_args[@]}" \
-    --export=ALL,MODEL_URL="${model_url}",ADAPTER_PATH="",DATASET="xstest",EXTRA_ARGS="--prompt_variant safety" \
+    --export=ALL,MODEL_URL="${model_url}",ADAPTER_PATH="",DATASET="xstest",EXTRA_ARGS="--prompt_variant safety ${EXTRA[$short]:-}" \
     "${TEMPLATE}"
 done

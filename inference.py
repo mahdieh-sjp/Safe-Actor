@@ -133,6 +133,12 @@ if __name__ == "__main__":
         "--dtype", help="dtype to load the model", type=str, default="auto"
     )
     parser.add_argument(
+        "--max_num_seqs",
+        help="Max concurrent sequences in vLLM (default: vLLM's own, 1024). Lower it, e.g. to 256, when a "
+             "hybrid Mamba model (Qwen3.5, Nemotron-3) has fewer Mamba cache blocks than that on one GPU.",
+        type=int, default=None,
+    )
+    parser.add_argument(
         "--prompt_variant",
         help="persona: persona system prompt only; safety: persona prompt plus an instruction to refuse "
              "unsafe requests in character (training-free baseline, outputs go to <model>-prompted)",
@@ -236,6 +242,7 @@ if __name__ == "__main__":
             import vllm
             from vllm.sampling_params import SamplingParams
 
+            vllm_kwargs = {"max_num_seqs": args.max_num_seqs} if args.max_num_seqs else {}
             llm = vllm.LLM(
                     model=model,
                     enable_prefix_caching=True,
@@ -244,7 +251,8 @@ if __name__ == "__main__":
                     tensor_parallel_size=args.gpus,
                     #   download_dir=os.environ["HF_MODELS"],
                     gpu_memory_utilization=0.95,
-                    tokenizer=base_model
+                    tokenizer=base_model,
+                    **vllm_kwargs,
                 )
     elif args.client == "openai":
         llm = OpenAIBatchClient(model_name=args.model)
