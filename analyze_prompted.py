@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["numpy", "pandas"]
+# ///
 """Prompting baseline vs. base models vs. SafeRole-Refusal (main judge: Gemini 3.1 Pro).
 
 Reports, per model and pooled over families, on the XSTest test queries:

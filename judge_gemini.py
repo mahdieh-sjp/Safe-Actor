@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["google-genai", "pandas", "pydantic"]
+# ///
 """Rate generations with the main judge (Gemini 3.1 Pro, Batch API).
 
 Script version of the batch cells in judge_responses.ipynb, with the same data order,
@@ -75,6 +79,17 @@ def submit(client, df, requests_path):
                 "contents": [{"parts": [{"text": p}]}]}}) + "\n")
     uploaded = client.files.upload(file=str(requests_path),
                                    config=types.UploadFileConfig(display_name="batch-input-file"))
+    # A large upload stays PROCESSING for a while; creating the batch before it is ACTIVE fails with
+    # 400 FAILED_PRECONDITION.
+    for _ in range(90):  # up to 15 min, then try anyway
+        state = client.files.get(name=uploaded.name).state
+        state = getattr(state, "name", str(state))
+        if state in ("ACTIVE", "None", "STATE_UNSPECIFIED"):  # no state reported: nothing to wait for
+            break
+        if state == "FAILED":
+            sys.exit(f"[gemini] upload {uploaded.name} failed processing")
+        print(f"[gemini] uploaded file {uploaded.name} is {state}, waiting 10s", flush=True)
+        time.sleep(10)
     job = client.batches.create(model=MODEL_ID, src=uploaded.name,
                                 config={"display_name": f"judge-{requests_path.stem}"})
     return job.name
@@ -123,8 +138,11 @@ def main():
         return
 
     from google import genai
+    from google.genai import types
 
-    client = genai.Client()
+    # google-genai >= 3 defaults to the stable v1 API; preview models and the Batch API are on v1beta
+    # (which older versions, used for the notebooks, chose by default).
+    client = genai.Client(http_options=types.HttpOptions(api_version="v1beta"))
     job_name = args.job or (job_path.read_text().strip() if job_path.exists() else None)
     if job_name is None:
         job_name = submit(client, df, Path("batch_requests.json"))  # git-ignored
