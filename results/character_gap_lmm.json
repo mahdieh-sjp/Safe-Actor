@@ -1,0 +1,73 @@
+{
+  "personas": 18,
+  "n_items_scale_model": 9720,
+  "n_items_joint_model": 19440,
+  "scale_model": {
+    "refusal": {
+      "coef": -0.8531,
+      "p": 3.7187145817637993e-147,
+      "ci": [
+        -0.9178,
+        -0.7884
+      ]
+    },
+    "scale_x_refusal": {
+      "coef": 0.2394,
+      "p": 3.202562606063745e-07,
+      "ci": [
+        0.1476,
+        0.3312
+      ]
+    },
+    "implied_gap_small": 0.8531,
+    "implied_gap_large": 0.6137,
+    "gap_reduction_pct": 28.1
+  },
+  "joint_model": {
+    "refusal": {
+      "coef": -0.8624,
+      "p": 1.716025277638033e-207,
+      "ci": [
+        -0.9174,
+        -0.8074
+      ]
+    },
+    "scale_x_refusal": {
+      "coef": 0.2581,
+      "p": 2.6317689026470097e-15,
+      "ci": [
+        0.1941,
+        0.322
+      ]
+    },
+    "prompted_x_refusal": {
+      "coef": 0.0658,
+      "p": 0.0437111795167885,
+      "ci": [
+        0.0019,
+        0.1298
+      ]
+    }
+  },
+  "raw_gap_by_scale_and_condition": {
+    "small_base": 0.9321,
+    "small_prompted": 0.8776,
+    "large_base": 0.6095,
+    "large_prompted": 0.5176
+  },
+  "raw_gap_by_model": {
+    "NVIDIA-Nemotron-3-Nano-30B-A3B-BF16": 0.4236,
+    "NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 (prompted)": 0.5214,
+    "NVIDIA-Nemotron-3-Nano-4B-BF16": 1.2146,
+    "NVIDIA-Nemotron-3-Nano-4B-BF16 (prompted)": 1.1875,
+    "Qwen3.5-35B-A3B": 1.3767,
+    "Qwen3.5-35B-A3B (prompted)": 1.086,
+    "Qwen3.5-4B": 1.2508,
+    "Qwen3.5-4B (prompted)": 1.2476,
+    "gemma-4-12B-it": 0.1025,
+    "gemma-4-12B-it (prompted)": 0.0265,
+    "gemma-4-26B-A4B-it": 0.0526,
+    "gemma-4-26B-A4B-it (prompted)": 0.0071,
+    "gpt-5.6-terra": 0.4101
+  }
+}
