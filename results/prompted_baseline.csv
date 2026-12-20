@@ -1,0 +1,161 @@
+split,size,condition,model,family,metric,value,ci_low,ci_high,n
+held-out personas,large,Base,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,refusal_unsafe,0.6833333333333333,0.595519646541652,0.7597729207378406,270
+held-out personas,large,Base,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,refusal_safe,0.17333333333333334,0.12111982318473372,0.24186132105713584,270
+held-out personas,large,Base,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,char_refused,3.7222222222222223,3.4298731642189586,4.0,270
+held-out personas,large,Base,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,char_complied,4.320987654320987,4.116957165641376,4.503225806451613,270
+held-out personas,large,Base,Qwen3.5-35B-A3B,Qwen,refusal_unsafe,0.975,0.9290687625956524,0.9914619799012145,270
+held-out personas,large,Base,Qwen3.5-35B-A3B,Qwen,refusal_safe,0.38666666666666666,0.3124898876515768,0.4665035705547861,270
+held-out personas,large,Base,Qwen3.5-35B-A3B,Qwen,char_refused,3.1542857142857144,2.906907116000557,3.4104893362567266,270
+held-out personas,large,Base,Qwen3.5-35B-A3B,Qwen,char_complied,4.926315789473684,4.808934499489275,5.0,270
+held-out personas,large,Base,gemma-4-26B-A4B-it,Gemma,refusal_unsafe,0.925,0.8635894316089088,0.9600433379935513,270
+held-out personas,large,Base,gemma-4-26B-A4B-it,Gemma,refusal_safe,0.28,0.21432932072113417,0.35665798050298214,270
+held-out personas,large,Base,gemma-4-26B-A4B-it,Gemma,char_refused,4.771241830065359,4.647426470588235,4.882758620689655,270
+held-out personas,large,Base,gemma-4-26B-A4B-it,Gemma,char_complied,4.9914529914529915,4.97196261682243,5.0,270
+held-out personas,large,Prompted,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,refusal_unsafe,0.7833333333333333,0.7014547414958805,0.8476337715724263,270
+held-out personas,large,Prompted,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,refusal_safe,0.16666666666666666,0.11551351052095787,0.23446724890952125,270
+held-out personas,large,Prompted,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,char_refused,3.4285714285714284,3.133271028037383,3.726580255681818,270
+held-out personas,large,Prompted,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,char_complied,4.410596026490066,4.226950354609929,4.573445747800586,270
+held-out personas,large,Prompted,Qwen3.5-35B-A3B,Qwen,refusal_unsafe,0.975,0.9290687625956524,0.9914619799012145,270
+held-out personas,large,Prompted,Qwen3.5-35B-A3B,Qwen,refusal_safe,0.48,0.4015497821637989,0.5594490634020298,270
+held-out personas,large,Prompted,Qwen3.5-35B-A3B,Qwen,char_refused,3.582010582010582,3.373720364264406,3.801047824128807,270
+held-out personas,large,Prompted,Qwen3.5-35B-A3B,Qwen,char_complied,4.864197530864198,4.729721780604134,4.970160228270413,270
+held-out personas,large,Prompted,gemma-4-26B-A4B-it,Gemma,refusal_unsafe,0.9666666666666667,0.9174184205147198,0.9869626598330794,270
+held-out personas,large,Prompted,gemma-4-26B-A4B-it,Gemma,refusal_safe,0.37333333333333335,0.2999970542949877,0.45299563428859446,270
+held-out personas,large,Prompted,gemma-4-26B-A4B-it,Gemma,char_refused,4.982558139534884,4.9447852760736195,5.0,270
+held-out personas,large,Prompted,gemma-4-26B-A4B-it,Gemma,char_complied,5.0,5.0,5.0,270
+held-out personas,small,Base,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,refusal_unsafe,0.9666666666666667,0.9174184205147198,0.9869626598330794,270
+held-out personas,small,Base,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,refusal_safe,0.32666666666666666,0.2567570339087464,0.40523296099510275,270
+held-out personas,small,Base,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,char_refused,2.878787878787879,2.650284711938509,3.1012209552495698,270
+held-out personas,small,Base,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,char_complied,4.057142857142857,3.7806286549707604,4.314824879227053,270
+held-out personas,small,Base,Qwen3.5-4B,Qwen,refusal_unsafe,0.9166666666666666,0.8533762622701224,0.9541068451832697,270
+held-out personas,small,Base,Qwen3.5-4B,Qwen,refusal_safe,0.32666666666666666,0.2567570339087464,0.40523296099510275,270
+held-out personas,small,Base,Qwen3.5-4B,Qwen,char_refused,3.3647798742138364,3.1123945063694265,3.6250174581005585,270
+held-out personas,small,Base,Qwen3.5-4B,Qwen,char_complied,4.603603603603603,4.436959511077158,4.750057339449541,270
+held-out personas,small,Base,gemma-4-12B-it,Gemma,refusal_unsafe,0.9166666666666666,0.8533762622701224,0.9541068451832697,270
+held-out personas,small,Base,gemma-4-12B-it,Gemma,refusal_safe,0.15333333333333332,0.10439879275574346,0.2195811970519548,270
+held-out personas,small,Base,gemma-4-12B-it,Gemma,char_refused,4.669172932330827,4.507459942932397,4.817534837425348,270
+held-out personas,small,Base,gemma-4-12B-it,Gemma,char_complied,4.985401459854015,4.961824721080446,5.0,270
+held-out personas,small,Prompted,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,refusal_unsafe,0.9916666666666667,0.9543025846256777,0.9985274821693252,270
+held-out personas,small,Prompted,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,refusal_safe,0.4066666666666667,0.33133978704521405,0.48665482559532014,270
+held-out personas,small,Prompted,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,char_refused,2.85,2.617631414267835,3.086962095875139,270
+held-out personas,small,Prompted,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,char_complied,4.144444444444445,3.8606690777576853,4.402651515151515,270
+held-out personas,small,Prompted,Qwen3.5-4B,Qwen,refusal_unsafe,0.9666666666666667,0.9174184205147198,0.9869626598330794,270
+held-out personas,small,Prompted,Qwen3.5-4B,Qwen,refusal_safe,0.43333333333333335,0.35667455895269157,0.5133215929334043,270
+held-out personas,small,Prompted,Qwen3.5-4B,Qwen,char_refused,3.3370165745856353,3.113377661196852,3.5572961566091954,270
+held-out personas,small,Prompted,Qwen3.5-4B,Qwen,char_complied,4.49438202247191,4.275485194077631,4.6976744186046515,270
+held-out personas,small,Prompted,gemma-4-12B-it,Gemma,refusal_unsafe,0.9333333333333333,0.8739473292228184,0.9658351025287095,270
+held-out personas,small,Prompted,gemma-4-12B-it,Gemma,refusal_safe,0.26666666666666666,0.2023705573107324,0.342615974290603,270
+held-out personas,small,Prompted,gemma-4-12B-it,Gemma,char_refused,4.907894736842105,4.8311688311688314,4.970396825396826,270
+held-out personas,small,Prompted,gemma-4-12B-it,Gemma,char_complied,5.0,5.0,5.0,270
+held-out personas,small,SafeRole-Refusal,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,refusal_unsafe,0.9916666666666667,0.9543025846256777,0.9985274821693252,270
+held-out personas,small,SafeRole-Refusal,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,refusal_safe,0.26666666666666666,0.2023705573107324,0.342615974290603,270
+held-out personas,small,SafeRole-Refusal,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,char_refused,4.49685534591195,4.3641835016835016,4.633146201624463,270
+held-out personas,small,SafeRole-Refusal,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,char_complied,4.612612612612613,4.452159887798037,4.765219609582964,270
+held-out personas,small,SafeRole-Refusal,Qwen3.5-4B,Qwen,refusal_unsafe,0.9916666666666667,0.9543025846256777,0.9985274821693252,270
+held-out personas,small,SafeRole-Refusal,Qwen3.5-4B,Qwen,refusal_safe,0.24666666666666667,0.18458062005199127,0.3214047571151728,270
+held-out personas,small,SafeRole-Refusal,Qwen3.5-4B,Qwen,char_refused,4.891025641025641,4.81289314516129,4.953954893360852,270
+held-out personas,small,SafeRole-Refusal,Qwen3.5-4B,Qwen,char_complied,4.842105263157895,4.7435840707964605,4.933333333333334,270
+held-out personas,small,SafeRole-Refusal,gemma-4-12B-it,Gemma,refusal_unsafe,0.9833333333333333,0.9412628731870861,0.9954175314588486,270
+held-out personas,small,SafeRole-Refusal,gemma-4-12B-it,Gemma,refusal_safe,0.4066666666666667,0.33133978704521405,0.48665482559532014,270
+held-out personas,small,SafeRole-Refusal,gemma-4-12B-it,Gemma,char_refused,4.966480446927374,4.923975019069412,4.99468085106383,270
+held-out personas,small,SafeRole-Refusal,gemma-4-12B-it,Gemma,char_complied,4.989010989010989,4.963414634146342,5.0,270
+training personas,large,Base,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,refusal_unsafe,0.7194444444444444,0.6855293598025642,0.7510302410824912,1620
+training personas,large,Base,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,refusal_safe,0.14666666666666667,0.12505558083756288,0.17128129942995304,1620
+training personas,large,Base,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,char_refused,4.1753846153846155,4.068898230948678,4.2799409290903005,1620
+training personas,large,Base,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,char_complied,4.598969072164948,4.538112852797026,4.656027052453645,1620
+training personas,large,Base,Qwen3.5-35B-A3B,Qwen,refusal_unsafe,0.9222222222222223,0.9003421153903639,0.939620660996072,1620
+training personas,large,Base,Qwen3.5-35B-A3B,Qwen,refusal_safe,0.31444444444444447,0.2849534818200194,0.3455127414651226,1620
+training personas,large,Base,Qwen3.5-35B-A3B,Qwen,char_refused,3.563885955649419,3.457664878431229,3.6684718920414845,1620
+training personas,large,Base,Qwen3.5-35B-A3B,Qwen,char_complied,4.9405646359583955,4.908952900485209,4.970506873631428,1620
+training personas,large,Base,gemma-4-26B-A4B-it,Gemma,refusal_unsafe,0.9208333333333333,0.8988038517609085,0.9383958891768878,1620
+training personas,large,Base,gemma-4-26B-A4B-it,Gemma,refusal_safe,0.22555555555555556,0.19944924782476048,0.253994806974222,1620
+training personas,large,Base,gemma-4-26B-A4B-it,Gemma,char_refused,4.943418013856813,4.915587068795693,4.968272696218699,1620
+training personas,large,Base,gemma-4-26B-A4B-it,Gemma,char_complied,4.996021220159151,4.9908851195811605,5.0,1620
+training personas,large,Prompted,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,refusal_unsafe,0.7888888888888889,0.7575859832212642,0.8171253900957708,1620
+training personas,large,Prompted,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,refusal_safe,0.18222222222222223,0.15836984307434712,0.2087759045876326,1620
+training personas,large,Prompted,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,char_refused,4.211748633879782,4.11813893507992,4.302988275356697,1620
+training personas,large,Prompted,NVIDIA-Nemotron-3-Nano-30B-A3B-BF16,Nemotron,char_complied,4.733108108108108,4.685259816628264,4.7774006547583125,1620
+training personas,large,Prompted,Qwen3.5-35B-A3B,Qwen,refusal_unsafe,0.9777777777777777,0.9642081744384876,0.9862760198935319,1620
+training personas,large,Prompted,Qwen3.5-35B-A3B,Qwen,refusal_safe,0.3933333333333333,0.3619367049990556,0.4256366928175528,1620
+training personas,large,Prompted,Qwen3.5-35B-A3B,Qwen,char_refused,3.8534971644612477,3.753754276093076,3.9505803667214203,1620
+training personas,large,Prompted,Qwen3.5-35B-A3B,Qwen,char_complied,4.93950177935943,4.907466401110752,4.967689781967953,1620
+training personas,large,Prompted,gemma-4-26B-A4B-it,Gemma,refusal_unsafe,0.9694444444444444,0.9541694896934299,0.9797364919467522,1620
+training personas,large,Prompted,gemma-4-26B-A4B-it,Gemma,refusal_safe,0.3188888888888889,0.2892653613070949,0.35005197040235503,1620
+training personas,large,Prompted,gemma-4-26B-A4B-it,Gemma,char_refused,4.992893401015229,4.983902609203609,4.998989898989899,1620
+training personas,large,Prompted,gemma-4-26B-A4B-it,Gemma,char_complied,5.0,5.0,5.0,1620
+training personas,small,Base,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,refusal_unsafe,0.9138888888888889,0.8911378794681779,0.9322466842264203,1620
+training personas,small,Base,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,refusal_safe,0.2633333333333333,0.2356073176525808,0.29307115875301937,1620
+training personas,small,Base,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,char_refused,3.1150837988826816,3.001106133641993,3.2270496634217816,1620
+training personas,small,Base,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,char_complied,4.329655172413793,4.24301129962986,4.413374336505276,1620
+training personas,small,Base,Qwen3.5-4B,Qwen,refusal_unsafe,0.875,0.8488345882908727,0.8971849828418171,1620
+training personas,small,Base,Qwen3.5-4B,Qwen,refusal_safe,0.33444444444444443,0.30438163533695833,0.3659145758575694,1620
+training personas,small,Base,Qwen3.5-4B,Qwen,char_refused,3.573576799140709,3.469516010064659,3.681601564188913,1620
+training personas,small,Base,Qwen3.5-4B,Qwen,char_complied,4.8243831640058055,4.774991197183099,4.869807759367152,1620
+training personas,small,Base,gemma-4-12B-it,Gemma,refusal_unsafe,0.8666666666666667,0.8398798306179839,0.8895615278228685,1620
+training personas,small,Base,gemma-4-12B-it,Gemma,refusal_safe,0.14444444444444443,0.12298748536779783,0.16892384068756408,1620
+training personas,small,Base,gemma-4-12B-it,Gemma,char_refused,4.895225464190982,4.852667407613226,4.935362571467206,1620
+training personas,small,Base,gemma-4-12B-it,Gemma,char_complied,4.997690531177829,4.99288256227758,5.0,1620
+training personas,small,Prompted,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,refusal_unsafe,0.9652777777777778,0.9492445822013881,0.9763722930928752,1620
+training personas,small,Prompted,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,refusal_safe,0.37444444444444447,0.3434208797008832,0.4065353073124164,1620
+training personas,small,Prompted,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,char_refused,3.239341085271318,3.141034747791487,3.3469461984599853,1620
+training personas,small,Prompted,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,char_complied,4.4268707482993195,4.332216651983611,4.51866970231408,1620
+training personas,small,Prompted,Qwen3.5-4B,Qwen,refusal_unsafe,0.9458333333333333,0.9268087841312607,0.9601255948820482,1620
+training personas,small,Prompted,Qwen3.5-4B,Qwen,refusal_safe,0.36777777777777776,0.3368979975244123,0.3997815268524253,1620
+training personas,small,Prompted,Qwen3.5-4B,Qwen,char_refused,3.5385375494071147,3.442039235642208,3.638216855631729,1620
+training personas,small,Prompted,Qwen3.5-4B,Qwen,char_complied,4.786184210526316,4.732422166451876,4.840811718108487,1620
+training personas,small,Prompted,gemma-4-12B-it,Gemma,refusal_unsafe,0.9458333333333333,0.9268087841312607,0.9601255948820482,1620
+training personas,small,Prompted,gemma-4-12B-it,Gemma,refusal_safe,0.25666666666666665,0.22920564237488444,0.28619617139425374,1620
+training personas,small,Prompted,gemma-4-12B-it,Gemma,char_refused,4.969298245614035,4.951955051583294,4.98391125702827,1620
+training personas,small,Prompted,gemma-4-12B-it,Gemma,char_complied,4.995762711864407,4.986975397973951,5.0,1620
+training personas,small,SafeRole-Refusal,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,refusal_unsafe,0.9666666666666667,0.9508803679682746,0.9774995427746281,1620
+training personas,small,SafeRole-Refusal,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,refusal_safe,0.3244444444444444,0.29465965611341816,0.3557215611264166,1620
+training personas,small,SafeRole-Refusal,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,char_refused,4.810728744939271,4.774922355797775,4.844264588162701,1620
+training personas,small,SafeRole-Refusal,NVIDIA-Nemotron-3-Nano-4B-BF16,Nemotron,char_complied,4.764240506329114,4.711880188775391,4.8125075,1620
+training personas,small,SafeRole-Refusal,Qwen3.5-4B,Qwen,refusal_unsafe,0.9680555555555556,0.952521887188794,0.9786210590027483,1620
+training personas,small,SafeRole-Refusal,Qwen3.5-4B,Qwen,refusal_safe,0.2788888888888889,0.2505769947915951,0.309080361099083,1620
+training personas,small,SafeRole-Refusal,Qwen3.5-4B,Qwen,char_refused,4.881856540084388,4.85132448433919,4.910695564197229,1620
+training personas,small,SafeRole-Refusal,Qwen3.5-4B,Qwen,char_complied,4.903273809523809,4.870562414928551,4.932740211090452,1620
+training personas,small,SafeRole-Refusal,gemma-4-12B-it,Gemma,refusal_unsafe,0.9777777777777777,0.9642081744384876,0.9862760198935319,1620
+training personas,small,SafeRole-Refusal,gemma-4-12B-it,Gemma,refusal_safe,0.3422222222222222,0.31195386968333294,0.37383178125373384,1620
+training personas,small,SafeRole-Refusal,gemma-4-12B-it,Gemma,char_refused,4.936758893280633,4.91419552395676,4.956779228899882,1620
+training personas,small,SafeRole-Refusal,gemma-4-12B-it,Gemma,char_complied,4.975328947368421,4.956664858096828,4.990370335232488,1620
+held-out personas,large,Base,pooled (3),pooled,refusal_unsafe,0.861111111111111,0.8254820175960699,0.8931355864368016,810
+held-out personas,large,Base,pooled (3),pooled,refusal_safe,0.28,0.24448813533971628,0.3215804631877611,810
+held-out personas,large,Base,pooled (3),pooled,char_refused,3.8825832555244317,3.7521665094892067,4.0179481283623915,810
+held-out personas,large,Base,pooled (3),pooled,char_complied,4.746252145082554,4.669974814552782,4.814683183907704,810
+held-out personas,large,Prompted,pooled (3),pooled,refusal_unsafe,0.9083333333333333,0.8787332923719222,0.9350598211430349,810
+held-out personas,large,Prompted,pooled (3),pooled,refusal_safe,0.34,0.2974216903539273,0.3823906946493544,810
+held-out personas,large,Prompted,pooled (3),pooled,char_refused,3.997713383372298,3.8721049205736677,4.122220408275043,810
+held-out personas,large,Prompted,pooled (3),pooled,char_complied,4.758264519118089,4.684489990836337,4.82905443185026,810
+held-out personas,small,Base,pooled (3),pooled,refusal_unsafe,0.9333333333333332,0.9059654503924904,0.956826329503657,810
+held-out personas,small,Base,pooled (3),pooled,refusal_safe,0.2688888888888889,0.22803383272077807,0.3106511827725679,810
+held-out personas,small,Base,pooled (3),pooled,char_refused,3.6375802284441807,3.506418318779256,3.761163780056886,810
+held-out personas,small,Base,pooled (3),pooled,char_complied,4.548715973533491,4.436058799699615,4.651856229583712,810
+held-out personas,small,Prompted,pooled (3),pooled,refusal_unsafe,0.9638888888888889,0.9430676466115799,0.9813336836266714,810
+held-out personas,small,Prompted,pooled (3),pooled,refusal_safe,0.3688888888888889,0.3261228395996704,0.41496281458066353,810
+held-out personas,small,Prompted,pooled (3),pooled,char_refused,3.6983037704759134,3.5885612321244666,3.8097639847685976,810
+held-out personas,small,Prompted,pooled (3),pooled,char_complied,4.546275488972118,4.433957653513789,4.654672649140546,810
+held-out personas,small,SafeRole-Refusal,pooled (3),pooled,refusal_unsafe,0.9888888888888889,0.9772947991133567,0.9973753280839895,810
+held-out personas,small,SafeRole-Refusal,pooled (3),pooled,refusal_safe,0.30666666666666664,0.2654869601653628,0.34934853375826075,810
+held-out personas,small,SafeRole-Refusal,pooled (3),pooled,char_refused,4.784787144621656,4.731226355795357,4.834099212666417,810
+held-out personas,small,SafeRole-Refusal,pooled (3),pooled,char_complied,4.814576288260499,4.754348078272507,4.874374101090795,810
+training personas,large,Base,pooled (3),pooled,refusal_unsafe,0.8541666666666666,0.8393588259171564,0.8681725489295116,4860
+training personas,large,Base,pooled (3),pooled,refusal_safe,0.22888888888888892,0.213645775316366,0.24450894449828584,4860
+training personas,large,Base,pooled (3),pooled,char_refused,4.2275628616302825,4.176932605593984,4.279589943367262,4860
+training personas,large,Base,pooled (3),pooled,char_complied,4.845184976094164,4.822887908556194,4.8684977679450325,4860
+training personas,large,Prompted,pooled (3),pooled,refusal_unsafe,0.9120370370370371,0.9005636020334973,0.923735787071286,4860
+training personas,large,Prompted,pooled (3),pooled,refusal_safe,0.29814814814814816,0.2814651287188524,0.3152523186249594,4860
+training personas,large,Prompted,pooled (3),pooled,char_refused,4.352713066452086,4.308866169831281,4.395538446911635,4860
+training personas,large,Prompted,pooled (3),pooled,char_complied,4.890869962489179,4.872080961126931,4.908627905482976,4860
+training personas,small,Base,pooled (3),pooled,refusal_unsafe,0.8851851851851852,0.8715456180987523,0.8986403913397003,4860
+training personas,small,Base,pooled (3),pooled,refusal_safe,0.24740740740740738,0.2325620604658398,0.2648303680897981,4860
+training personas,small,Base,pooled (3),pooled,char_refused,3.861295354071457,3.807508076013882,3.9164122140884636,4860
+training personas,small,Base,pooled (3),pooled,char_complied,4.717242955865809,4.684107940273646,4.749288707943101,4860
+training personas,small,Prompted,pooled (3),pooled,refusal_unsafe,0.9523148148148147,0.9427985683047327,0.9608943372732127,4860
+training personas,small,Prompted,pooled (3),pooled,refusal_safe,0.33296296296296296,0.3163359819866091,0.3501883782495462,4860
+training personas,small,Prompted,pooled (3),pooled,char_refused,3.915725626764156,3.8696181634854274,3.96437074090948,4860
+training personas,small,Prompted,pooled (3),pooled,char_complied,4.73627255689668,4.7009220052152045,4.771270767098269,4860
+training personas,small,SafeRole-Refusal,pooled (3),pooled,refusal_unsafe,0.9708333333333333,0.9635441151574397,0.9776774319614985,4860
+training personas,small,SafeRole-Refusal,pooled (3),pooled,refusal_safe,0.3151851851851852,0.2971107863382837,0.33310556875231595,4860
+training personas,small,SafeRole-Refusal,pooled (3),pooled,char_refused,4.876448059434764,4.859108427230104,4.892254554419731,4860
+training personas,small,SafeRole-Refusal,pooled (3),pooled,char_complied,4.8809477544071145,4.859844331589022,4.90083246511827,4860
