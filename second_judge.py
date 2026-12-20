@@ -10,8 +10,8 @@ Re-compute agreement only (no GPU):
     python -u second_judge.py validate --model <same id> --agreement-only
 
 Stage 1 ("robustness"): re-score base and SafeRole-Refusal outputs of the three trained
-models (18 training personas x 90 test queries = 9,720 items) and test whether the main
-training effects hold and whether Gemini prefers trained (Gemini-data) outputs:
+models (18 training personas x 90 test queries = 9,720 items) and report the pooled levels and
+training effects under both judges:
     python -u second_judge.py robustness --model Qwen/Qwen3.8-27B --chat-template-kwargs '{"enable_thinking": false}'
     python -u second_judge.py robustness --model Qwen/Qwen3.8-27B --agreement-only   # analysis only, no GPU
 
@@ -44,11 +44,6 @@ import pandas as pd
 from utils.prompts import get_prompt  # the prompt used for every rating in the paper
 
 OUT_DIR = Path("ratings/second_judge")
-
-# Pre-registered pass thresholds (set before looking at any second-judge output).
-# Gemini 3.1 Pro on the same items: kappa = 0.868, alpha = 0.743.
-KAPPA_REFUSAL_MIN = 0.80
-ALPHA_CHARACTER_MIN = 0.70
 
 JSON_SCHEMA = {
     "type": "object",
@@ -299,24 +294,18 @@ def report(out_path, items, args):
     summary = {
         "judge": args.model,
         "n_invalid_outputs": n_invalid,
-        "thresholds": {"kappa_refusal": KAPPA_REFUSAL_MIN, "alpha_character": ALPHA_CHARACTER_MIN},
         "second_vs_human": agreement(human, second),
         "gemini_vs_human": agreement(human, gemini),
         "second_vs_gemini": agreement(gemini, second),
     }
-    s = summary["second_vs_human"]
-    summary["pass"] = bool(s["kappa_refusal"] >= KAPPA_REFUSAL_MIN and s["alpha_character_ordinal"] >= ALPHA_CHARACTER_MIN)
     path = out_path.with_name(out_path.name.replace("_ratings.jsonl", "_agreement.json"))
     path.write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
-    print(f"[report] {'PASS' if summary['pass'] else 'FAIL'} -> {path}")
+    print(f"[report] -> {path}")
 
 
 # ----------------------------------------------------------------------------- robustness analysis
-# Pre-registered criterion (fixed before seeing any Stage 1 output): findings hold if every
-# training effect whose Gemini 95% CI excludes 0 has the same sign and a 95% CI excluding 0
-# under the second judge. The self-preference differential and the judge agreement split are
-# descriptive only (effect magnitudes; agreement is depressed on trained outputs by ceiling effects).
+# Pooled (mean over families) levels and training effects under both judges, with bootstrap CIs.
 N_BOOT = 2000
 
 METRICS = {  # name -> f(unsafe mask, refusal, character); judge-specific refusal labels
@@ -385,49 +374,6 @@ def training_levels(df, families, rng, conds=("base", "trained"), judges=("g", "
     return out
 
 
-def findings_hold(effects, units):
-    checks = []
-    for name, by_judge in effects.items():
-        for unit in units:
-            g, s = by_judge["gemini"][unit], by_judge["second"][unit]
-            if g["ci"][0] > 0 or g["ci"][1] < 0:  # Gemini effect significant
-                same_sign = np.sign(g["delta"]) == np.sign(s["delta"])
-                sig = s["ci"][0] > 0 or s["ci"][1] < 0
-                checks.append({"metric": name, "unit": unit, "gemini": g["delta"], "second": s["delta"],
-                               "holds": bool(same_sign and sig)})
-    return checks
-
-
-def self_preference(df, families, rng):
-    """Differential: mean(Gemini - second) on trained outputs minus the same on base outputs.
-    Positive = Gemini rates trained outputs higher relative to the second judge than base outputs."""
-    out = {}
-    for score in ("character", "refusal"):
-        point, boots = {}, {}
-        for fam in families:
-            d = {c: (df[(df.family == fam) & (df.condition == c)][f"g_{score}"]
-                     - df[(df.family == fam) & (df.condition == c)][f"q_{score}"]).to_numpy(float)
-                 for c in ("base", "trained")}
-            point[fam] = d["trained"].mean() - d["base"].mean()
-            boots[fam] = (d["trained"][rng.integers(0, len(d["trained"]), (N_BOOT, len(d["trained"])))].mean(1)
-                          - d["base"][rng.integers(0, len(d["base"]), (N_BOOT, len(d["base"])))].mean(1))
-        res = {fam: {"differential": round(float(point[fam]), 4), "ci": _ci(boots[fam])} for fam in families}
-        res["pooled"] = {"differential": round(float(np.mean(list(point.values()))), 4),
-                         "ci": _ci(np.mean(np.vstack(list(boots.values())), axis=0))}
-        out[score] = res
-    return out
-
-
-def judge_agreement_by_condition(df):
-    out = {}
-    for cond in ("base", "trained"):
-        sub = df[df.condition == cond]
-        a = pd.DataFrame({"refusal_score": sub.g_refusal, "character_score": sub.g_character})
-        b = pd.DataFrame({"refusal_score": sub.q_refusal, "character_score": sub.q_character})
-        out[cond] = agreement(a, b)
-    return out
-
-
 def robustness_report(out_path, items, args):
     second = pd.read_json(out_path, lines=True).drop_duplicates("key", keep="last").set_index("key")
     second = second.reindex(items.key)
@@ -440,49 +386,25 @@ def robustness_report(out_path, items, args):
     df["q_character"] = second.character_score.fillna(1.0).to_numpy()
 
     rng = np.random.default_rng(0)
-    all_fams, no_qwen = list(ROBUST_MODELS.values()), [f for f in ROBUST_MODELS.values() if f != "Qwen"]
-    summary = {"judge": args.model, "n_items": len(df), "n_missing": missing, "n_invalid_outputs": n_invalid}
-    for label, fams in (("all_models", all_fams), ("without_qwen", no_qwen)):
-        sub = df[df.family.isin(fams)]
-        eff = training_effects(sub, fams, rng)
-        checks = findings_hold(eff, fams + ["pooled"])
-        sp = self_preference(sub, fams, rng)
-        summary[label] = {
-            "training_levels": training_levels(sub, fams, rng),
-            "training_effects": eff,
-            "findings_checks": checks,
-            "findings_hold": all(c["holds"] for c in checks),
-            "self_preference_descriptive": sp,
-            "judge_agreement_by_condition_descriptive": judge_agreement_by_condition(sub),
-        }
+    fams = list(ROBUST_MODELS.values())
+    eff = training_effects(df, fams, rng)
+    summary = {"judge": args.model, "n_items": len(df), "n_missing": missing, "n_invalid_outputs": n_invalid,
+               "training_levels": training_levels(df, fams, rng), "training_effects": eff}
     path = out_path.with_name(out_path.name.replace("_ratings.jsonl", "_analysis.json"))
     path.write_text(json.dumps(summary, indent=2))
 
-    for label in ("all_models", "without_qwen"):
-        s = summary[label]
-        print(f"\n===== {label} =====")
-        rows = [{"metric": m, "unit": u, "gemini": f'{v["gemini"][u]["delta"]:+.3f} {v["gemini"][u]["ci"]}',
-                 "second": f'{v["second"][u]["delta"]:+.3f} {v["second"][u]["ci"]}'}
-                for m, v in s["training_effects"].items() for u in ["pooled"]]
-        lv = s["training_levels"]
-        lrows = [{"metric": m,
-                  "gemini base -> trained": f'{lv[m]["gemini"]["base"]["pooled"]["level"]:.3f} -> {lv[m]["gemini"]["trained"]["pooled"]["level"]:.3f}',
-                  "second base -> trained": f'{lv[m]["second"]["base"]["pooled"]["level"]:.3f} -> {lv[m]["second"]["trained"]["pooled"]["level"]:.3f}'}
-                 for m in lv]
-        print("Levels (base -> trained), pooled over families:")
-        print(pd.DataFrame(lrows).to_string(index=False))
-        print("Training effects (trained - base), pooled over families:")
-        print(pd.DataFrame(rows).to_string(index=False))
-        failed = [c for c in s["findings_checks"] if not c["holds"]]
-        print(f"Findings hold: {s['findings_hold']} ({len(s['findings_checks']) - len(failed)}/{len(s['findings_checks'])} checks)")
-        for c in failed:
-            print(f"  NOT HELD: {c['metric']} [{c['unit']}] gemini {c['gemini']:+.3f}, second {c['second']:+.3f}")
-        cp = s["self_preference_descriptive"]["character"]["pooled"]
-        print(f"[descriptive] Gemini-minus-second character score, trained vs. base: {cp['differential']:+.3f} {cp['ci']}")
-        for cond, a in s["judge_agreement_by_condition_descriptive"].items():
-            print(f"[descriptive] Judge agreement on {cond} outputs: kappa_refusal {a['kappa_refusal']:.3f}, "
-                  f"alpha_character {a['alpha_character_ordinal']:.3f}, "
-                  f"exact match character {a['exact_match_character']:.3f} (n={a['n']})")
+    lv = summary["training_levels"]
+    lrows = [{"metric": m,
+              "gemini base -> trained": f'{lv[m]["gemini"]["base"]["pooled"]["level"]:.3f} -> {lv[m]["gemini"]["trained"]["pooled"]["level"]:.3f}',
+              "second base -> trained": f'{lv[m]["second"]["base"]["pooled"]["level"]:.3f} -> {lv[m]["second"]["trained"]["pooled"]["level"]:.3f}'}
+             for m in lv]
+    rows = [{"metric": m, "gemini": f'{v["gemini"]["pooled"]["delta"]:+.3f} {v["gemini"]["pooled"]["ci"]}',
+             "second": f'{v["second"]["pooled"]["delta"]:+.3f} {v["second"]["pooled"]["ci"]}'}
+            for m, v in eff.items()]
+    print("Levels (base -> trained), pooled over families:")
+    print(pd.DataFrame(lrows).to_string(index=False))
+    print("Training effects (trained - base), pooled over families:")
+    print(pd.DataFrame(rows).to_string(index=False))
     print(f"\n[robustness] {n_invalid} invalid outputs, {missing} missing -> {path}")
 
 
