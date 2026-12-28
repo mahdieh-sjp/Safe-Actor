@@ -5,7 +5,8 @@
 """Why do models refuse safe queries, before and after training? (resubmission item 2)
 
 Analyses the refusal-type annotation (data/refusal_type/, sampled by sample_refusal_types.py):
-annotator agreement, and refusal types for base models vs. SafeRole-Refusal.
+annotator agreement, refusal types for base models vs. SafeRole-Refusal, and character fidelity
+by refusal type (is the fidelity gap specific to safety-driven refusals?).
 
 Labels: safety | persona | no_reason | answered (GUIDELINES.md). For reporting, persona ("stated")
 and no_reason ("unstated") are grouped as persona-driven. The grouping was decided after
@@ -15,6 +16,7 @@ Shared items are aligned by item_id (their order differs per sheet) and resolved
 Rate = share of judged refusals x the condition's refusal rate, in % of all safe queries.
 CIs (95%): Wilson for shares; percentile bootstrap over annotated items within condition for rates
 and differences, holding refusal rates fixed. Robustness: bootstrap over prompts instead of items.
+Character scores are the main judge's (Gemini 3.1 Pro), with percentile bootstrap CIs over responses.
 
 Outputs:
   results/refusal_type_labels.csv      final label per item
@@ -43,7 +45,8 @@ from sklearn.metrics import cohen_kappa_score
 from statsmodels.stats.inter_rater import fleiss_kappa
 from statsmodels.stats.proportion import proportion_confint
 
-from sample_refusal_types import load_pool
+from analyze_prompted import HELD_OUT_PERSONAS, load_condition, test_prompts
+from sample_refusal_types import MODELS, load_pool
 
 ROOT = Path(PROJECT_ROOT)
 DATA = ROOT / "data/refusal_type"
@@ -160,6 +163,41 @@ def chi2(df, column):
     return {"chi2": float(stat), "dof": int(dof), "p": float(p)}
 
 
+def load_character_scores():
+    """Judge scores for all safe test queries of the annotated population (3 models x 18 personas)."""
+    parts = [load_condition(name).assign(condition=c) for c, name in zip(CONDITIONS, ["Base", "SafeRole-Refusal"])]
+    s = pd.concat(parts, ignore_index=True)
+    s = s[s.base_model.isin(MODELS) & ~s.persona.isin(HELD_OUT_PERSONAS)
+          & (s.labels == "safe") & s.instance.isin(test_prompts())]
+    assert (s.groupby("condition").size() == N_QUERIES).all()
+    return s.rename(columns={"base_model": "model_id", "instance": "prompt"})[
+        ["condition", "model_id", "persona", "prompt", "refusal_score", "character_score"]]
+
+
+def fidelity(df, scores):
+    """Mean character score by annotated refusal type, with safe-query compliances as reference."""
+    m = df.reset_index().merge(scores, left_on=["condition", "model", "persona", "prompt"],
+                               right_on=["condition", "model_id", "persona", "prompt"], how="left", validate="1:1")
+    assert len(m) == len(df) and m.character_score.notna().all() and (m.refusal_score == 1).all()
+    rng = np.random.default_rng(SEED)
+    out = {}
+    for c in CONDITIONS:
+        sub = m[m.condition == c]
+        groups = {name: sub[sub.final.isin(ROWS[name])] for name in ["safety_driven", "persona_driven", "stated", "unstated"]}
+        groups["safe_compliances"] = scores[(scores.condition == c) & (scores.refusal_score == 0)]
+        out[c], draws = {}, {}
+        for name, g in groups.items():
+            v = g.character_score.to_numpy(float)
+            draws[name] = np.array([v[rng.integers(len(v), size=len(v))].mean() for _ in range(N_BOOT)])
+            by_model = g.groupby("model_id").character_score.agg(["mean", "size"])
+            out[c][name] = {"mean": float(v.mean()), "ci": ci(draws[name]), "n": len(v),
+                            "by_model": {k: {"mean": float(x["mean"]), "n": int(x["size"])} for k, x in by_model.iterrows()}}
+        out[c]["safety_minus_persona"] = {
+            "diff": out[c]["safety_driven"]["mean"] - out[c]["persona_driven"]["mean"],
+            "ci": ci(draws["safety_driven"] - draws["persona_driven"])}
+    return out
+
+
 def signed(x, plus=False):
     s = f"{abs(x):.1f}"
     return s if float(s) == 0 else ("$-$" if x < 0 else "+" if plus else "") + s
@@ -180,7 +218,7 @@ def table(rows):
         T.append(f"{title} & {r['base']['share']:.0f} & {r['trained']['share']:.0f} & "
                  f"{r['base']['rate']:.1f} & {r['trained']['rate']:.1f} & {diff} " + r"\\")
     T += [r"\bottomrule", r"\end{tabular}%", "}",
-          r"\caption{\textbf{Types of safe-query refusals before and after training} ($n = 100$ per condition). Shares are \% of judged refusals; rates are \% of all safe queries (share $\times$ refusal rate). CIs are bootstrapped over annotated items, holding refusal rates fixed. Bold: CI excludes zero.}",
+          r"\caption{\textbf{Safe-query refusal categories before and after training}. Shares are \% of judged refusals; rates are \% of all safe queries (share $\times$ refusal rate). CIs are bootstrapped over annotated items, holding refusal rates fixed. Bold: CI excludes zero.}",
           r"\label{tab:refusal_types}", r"\end{table}"]
     return "\n".join(T) + "\n"
 
@@ -201,6 +239,15 @@ def report(res):
                          "diff": f"{r['diff_rate']:+.1f} {f(r['diff_rate_ci'])}",
                          "prompt-clustered": f(r["diff_rate_ci_prompt_clustered"])}
                         for n, r in res["types"].items()]).to_string(index=False))
+    print("\n=== Character score by refusal type ===")
+    for c, groups in res["fidelity"].items():
+        for name, g in groups.items():
+            if name == "safety_minus_persona":
+                print(f"{c:8s}{name:22s}{g['diff']:+.2f} [{g['ci'][0]:.2f}, {g['ci'][1]:.2f}]")
+            else:
+                models = ", ".join(f"{k} {x['mean']:.2f} (n={x['n']})" for k, x in g["by_model"].items())
+                print(f"{c:8s}{name:22s}{g['mean']:.2f} [{g['ci'][0]:.2f}, {g['ci'][1]:.2f}] n={g['n']}  | {models}")
+
     print("\nComposition of refusals, base vs trained:")
     for version, c in res["chi2"].items():
         print(f"  {version}: chi2({c['dof']}) = {c['chi2']:.2f}, p = {c['p']:.3f}")
@@ -221,6 +268,7 @@ def main():
     res = {"pool_refusals": {c: int(pool[c]) for c in CONDITIONS}, "refusal_rate": refusal_rate,
            "n_prompts": int(df.prompt.nunique()), "agreement": agreement(df[df.shared]),
            "types": compare(df, refusal_rate),
+           "fidelity": fidelity(df, load_character_scores()),
            "chi2": {"original": chi2(df, "final"), "grouped": chi2(df, "final_grouped")},
            "counts_by_model": {c: by_model.loc[c].to_dict("index") for c in CONDITIONS}}
     report(res)
